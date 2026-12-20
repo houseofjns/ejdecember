@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House of J&amp;S Computer Training Center - Online Exam Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter & JetBrains Mono for code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1F4E79',
+            'navy-dark': '#163858',
+            accent: '#2E75B6',
+            'accent-light': '#EBF3FA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Disable text selection on protected exam areas */
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Smooth scrolling and subtle background */
+    body {
+      background-color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Print styling for Result Sheet */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== GLOBAL HEADER (Start Screen & Results) ==================== -->
+  <header id="mainHeader" class="bg-navy text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center border border-white/25 shrink-0 overflow-hidden p-1">
+          <!-- Logo Image (logo1.png) with SVG fallback -->
+          <img
+            src="logo1.png"
+            alt="House of J&amp;S Logo"
+            class="w-full h-full object-contain"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
+          />
+          <svg id="logoFallback" class="hidden w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">House of J&amp;S Computer Training Center</h1>
+          <p class="text-blue-100 text-xs sm:text-sm font-medium">Computer Science Practice Test (50 Questions | 100 Marks)</p>
+        </div>
+      </div>
+      <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold text-blue-50">
+        Time Limit: 60 Minutes
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY EXAM TOP BAR (Visible Only During Exam) ==================== -->
+  <div id="examStickyBar" class="hidden sticky top-0 z-40 bg-navy-dark text-white shadow-lg border-b border-blue-900 no-print">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-white truncate max-w-[140px] sm:max-w-[200px]" id="barStudentName">Student</span>
+        <span class="bg-white/15 px-2.5 py-1 rounded-lg font-medium" id="barProgress">0 / 50 Answered</span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="barViolations" class="bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-lg font-semibold">
+          Warnings: 0/3
+        </span>
+        <span id="barTimer" class="bg-white text-navy font-mono font-bold px-3 py-1 rounded-lg shadow-sm text-sm sm:text-base">
+          60:00
+        </span>
+        <button type="button" onclick="openSubmitModal()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white font-bold px-3 sm:px-4 py-1.5 rounded-lg shadow cursor-pointer">
+          Submit Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========== 1. START / REGISTRATION SCREEN ========== -->
+    <section id="startScreen" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-accent-light border-b border-blue-100 px-6 py-5">
+          <h2 class="text-xl font-bold text-navy">Student Registration &amp; Exam Rules</h2>
+          <p class="text-sm text-slate-600 mt-1">Please enter your details carefully before starting the test.</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Student Inputs -->
+          <div class="space-y-4">
+            <div>
+              <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Student Name <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentNameInput"
+                placeholder="e.g., Kyaw Kyaw Htet San"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent text-slate-900 transition"
+              />
+              <p id="nameError" class="hidden text-red-600 text-xs mt-1.5 font-medium">Please enter your full name to start the exam.</p>
+            </div>
+
+            <!-- Exam Password -->
+            <div>
+              <label for="studentPasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Exam Password <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="studentPasswordInput"
+                  placeholder="Enter exam password"
+                  autocomplete="off"
+                  oninput="document.getElementById('passwordError').classList.add('hidden')"
+                  class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent text-slate-900 transition"
+                />
+                <button
+                  type="button"
+                  onclick="togglePassword()"
+                  tabindex="-1"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-navy rounded-lg cursor-pointer"
+                  aria-label="Show / Hide password"
+                >
+                  <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <p id="passwordError" class="hidden text-red-600 text-xs mt-1.5 font-medium">Incorrect exam password. Please try again.</p>
+            </div>
+          </div>
+
+          <!-- Exam Structure Summary -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Part 1: MCQ</div>
+              <div class="text-sm font-bold text-navy mt-0.5">Q1–30 (30m)</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Part 2: Short</div>
+              <div class="text-sm font-bold text-navy mt-0.5">Q31–40 (20m)</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Part 3: Python</div>
+              <div class="text-sm font-bold text-navy mt-0.5">Q41–45 (25m)</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500 font-medium">Part 4: Network</div>
+              <div class="text-sm font-bold text-navy mt-0.5">Q46–50 (25m)</div>
+            </div>
+          </div>
+
+          <!-- Anti-Cheat Rules Box -->
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5">
+            <div class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <div>
+                <h3 class="text-sm font-bold text-amber-900">Anti-Cheat Security Rules (စည်းကမ်းချက်များ)</h3>
+                <ul class="mt-2 space-y-1.5 text-xs sm:text-sm text-amber-800 list-disc list-inside">
+                  <li>Right-click, text selection, copy, cut, paste, and print shortcuts are <strong>disabled</strong>.</li>
+                  <li>Do <strong>NOT</strong> switch browser tabs or minimize the window during the exam.</li>
+                  <li><strong>3 warnings</strong> (tab switches / window blur) will <strong>auto-submit</strong> your exam immediately.</li>
+                  <li>Fullscreen mode will be requested when you click <strong>Start Exam</strong>.</li>
+                  <li>You have <strong>60 minutes</strong> to complete all 50 questions (100 marks total).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            type="button"
+            onclick="startExam()"
+            class="w-full bg-navy hover:bg-navy-dark active:scale-[0.99] transition text-white font-bold py-3.5 rounded-xl shadow-lg text-base cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Start Exam Now</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 2. EXAM QUESTIONS SCREEN ========== -->
+    <section id="examScreen" class="hidden no-select space-y-8">
+      <!-- Part 1: MCQs -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-navy text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base sm:text-lg">Part 1: Multiple Choice Questions</h2>
+          <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">Questions 1–30 | 1 mark each (30 marks)</span>
+        </div>
+        <div id="part1Container" class="p-4 sm:p-6 divide-y divide-slate-100 space-y-6"></div>
+      </div>
+
+      <!-- Part 2: Short Answers -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-navy text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base sm:text-lg">Part 2: Short Answer Questions</h2>
+          <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">Questions 31–40 | 2 marks each (20 marks)</span>
+        </div>
+        <div id="part2Container" class="p-4 sm:p-6 divide-y divide-slate-100 space-y-6"></div>
+      </div>
+
+      <!-- Part 3: Python Programming -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-navy text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base sm:text-lg">Part 3: Python Programming</h2>
+          <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">Questions 41–45 | 5 marks each (25 marks)</span>
+        </div>
+        <div id="part3Container" class="p-4 sm:p-6 divide-y divide-slate-100 space-y-6"></div>
+      </div>
+
+      <!-- Part 4: Data Packets & Networking -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-navy text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base sm:text-lg">Part 4: Data Packets &amp; Networking</h2>
+          <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">Questions 46–50 | 5 marks each (25 marks)</span>
+        </div>
+        <div id="part4Container" class="p-4 sm:p-6 divide-y divide-slate-100 space-y-6"></div>
+      </div>
+
+      <!-- Bottom Submit Button -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl shadow-md border border-slate-200 p-5">
+        <div class="text-sm text-slate-600">
+          Finished answering all questions? Review your work before submitting.
+        </div>
+        <button
+          type="button"
+          onclick="openSubmitModal()"
+          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-bold px-8 py-3 rounded-xl shadow-lg cursor-pointer"
+        >
+          Submit Exam &amp; View Results
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== 3. RESULTS & DETAILED REVIEW SCREEN ========== -->
+    <section id="resultScreen" class="hidden space-y-6">
+      <!-- Score Summary Card -->
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-navy text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold">Exam Result Report</h2>
+            <p class="text-blue-100 text-sm mt-0.5">House of J&amp;S Computer Training Center</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button type="button" onclick="window.print()" class="bg-white/15 hover:bg-white/25 transition text-white text-sm font-semibold px-4 py-2 rounded-xl border border-white/25 cursor-pointer">
+              Print / Save PDF
+            </button>
+            <button type="button" onclick="retakeExam()" class="bg-accent hover:bg-blue-500 transition text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer">
+              Retake Exam
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Student</div>
+              <div id="resStudentName" class="text-lg font-bold text-slate-900 mt-1 break-words">-</div>
+              <div id="resStudentBatch" class="text-xs text-slate-500 mt-0.5"></div>
+            </div>
+            <div class="bg-accent-light border border-blue-200 rounded-xl p-4">
+              <div class="text-xs font-semibold text-navy uppercase tracking-wider">Total Score</div>
+              <div id="resTotalScore" class="text-2xl font-extrabold text-navy mt-1">0 / 100</div>
+              <div id="resPercentage" class="text-xs font-semibold text-accent mt-0.5">0%</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Grade</div>
+              <div id="resGrade" class="text-2xl font-extrabold mt-1">-</div>
+              <div id="resStatus" class="text-xs font-medium text-slate-600 mt-0.5">-</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Time &amp; Integrity</div>
+              <div id="resTimeTaken" class="text-lg font-bold text-slate-900 mt-1">00:00</div>
+              <div id="resViolations" class="text-xs font-medium text-slate-600 mt-0.5">Violations: 0/3</div>
+            </div>
+          </div>
+
+          <div id="autoSubmitBanner" class="hidden bg-red-50 border border-red-200 text-red-800 rounded-xl p-3.5 text-sm font-medium">
+            This exam was automatically submitted due to reaching the maximum anti-cheat warnings or timer expiration.
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Question-by-Question Review -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-navy">Detailed Question-by-Question Review</h3>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Full Marks</span>
+            <span class="flex items-center gap-1.5 text-amber-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Partial</span>
+            <span class="flex items-center gap-1.5 text-red-700"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Incorrect</span>
+          </div>
+        </div>
+        <div id="reviewContainer" class="p-4 sm:p-6 space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    &copy; 2026 House of J&amp;S Computer Training Center &bull; Online Exam Portal
+  </footer>
+
+  <!-- ==================== ANTI-CHEAT WARNING MODAL ==================== -->
+  <div id="warningModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-red-500 text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-full bg-red-100 flex items-center justify-center text-red-600">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-xl font-extrabold text-red-700">Anti-Cheat Warning!</h3>
+      <p id="warningMessage" class="text-sm text-slate-700 leading-relaxed">
+        You switched tabs or left the exam window. Please stay inside the exam screen.
+      </p>
+      <div id="warningBadge" class="inline-block bg-red-100 text-red-800 font-bold px-4 py-1.5 rounded-full text-sm">
+        Violation: 1 / 3
+      </div>
+      <button type="button" onclick="closeWarningModal()" class="w-full bg-navy hover:bg-navy-dark text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+        I Understand — Return to Exam
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SUBMIT CONFIRMATION MODAL ==================== -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-xl font-bold text-navy">Submit Exam?</h3>
+      <p id="submitModalText" class="text-sm text-slate-600">
+        Are you sure you want to submit your answers now? You will not be able to change them after submission.
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeSubmitModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl transition cursor-pointer">
+          Continue Exam
+        </button>
+        <button type="button" onclick="confirmSubmit()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+          Yes, Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       0. EXAM PASSWORD
+       -------------------------------------------------------------------------- */
+    const EXAM_PASSWORD = "HJS2026";
+
+    function togglePassword() {
+      const input = document.getElementById("studentPasswordInput");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    /* --------------------------------------------------------------------------
+       1. EXAM DATA (50 Questions | Total 100 Marks)
+       -------------------------------------------------------------------------- */
+    const MCQ_QUESTIONS = [
+      { id: 1, q: "What is a variable in programming?", options: { A: "A fixed value", B: "A place to store data", C: "A computer program", D: "A command to stop a program" }, ans: "B" },
+      { id: 2, q: "Which of the following is a valid variable name in Python?", options: { A: "1st_score", B: "my score", C: "my_score", D: "my-score" }, ans: "C" },
+      { id: 3, q: "Which symbol is used to assign a value to a variable in Python?", options: { A: "==", B: "=", C: "!=", D: "+" }, ans: "B" },
+      { id: 4, q: "Which of the following is a comparison (relational) operator?", options: { A: "=", B: "*", C: ">=", D: "//" }, ans: "C" },
+      { id: 5, q: "In Python, what is the shorthand data type for a string?", options: { A: "int", B: "str", C: "float", D: "bool" }, ans: "B" },
+      { id: 6, q: "What data type is the value 3.14 in Python?", options: { A: "integer", B: "string", C: "float", D: "boolean" }, ans: "C" },
+      { id: 7, q: 'What is the output of len("Hello") in Python?', options: { A: "4", B: "5", C: "6", D: "0" }, ans: "B" },
+      { id: 8, q: "Which Python function is used to take input from the user?", options: { A: "print()", B: "read()", C: "input()", D: "scan()" }, ans: "C" },
+      { id: 9, q: "Which method converts a string to all lowercase letters in Python?", options: { A: ".lower()", B: ".small()", C: ".downcase()", D: ".min()" }, ans: "A" },
+      { id: 10, q: "Which method counts how many times a substring appears in a string?", options: { A: ".total()", B: ".count()", C: ".len()", D: ".find()" }, ans: "B" },
+      { id: 11, q: "What are the tiny electronic switches inside a CPU called?", options: { A: "Transceivers", B: "Transformers", C: "Transistors", D: "Transmitters" }, ans: "C" },
+      { id: 12, q: "A transistor is often compared to which household item?", options: { A: "Plug socket", B: "Door lock", C: "Light switch", D: "Microwave" }, ans: "C" },
+      { id: 13, q: "Which of the following is another word for the denary number system?", options: { A: "Binary", B: "Decimal", C: "Digital", D: "Hexadecimal" }, ans: "B" },
+      { id: 14, q: "What base is the binary number system?", options: { A: "Base 2", B: "Base 8", C: "Base 10", D: "Base 16" }, ans: "A" },
+      { id: 15, q: "How many bits are in 1 byte?", options: { A: "4 bits", B: "8 bits", C: "16 bits", D: "32 bits" }, ans: "B" },
+      { id: 16, q: "What is the denary value of the binary number 1010?", options: { A: "8", B: "10", C: "12", D: "15" }, ans: "B" },
+      { id: 17, q: "What is the binary representation of the denary number 5?", options: { A: "0101", B: "0011", C: "1010", D: "1100" }, ans: "A" },
+      { id: 18, q: "How many bits did the original (standard) ASCII use?", options: { A: "4 bits", B: "7 bits", C: "8 bits", D: "16 bits" }, ans: "B" },
+      { id: 19, q: "How many unique characters can standard 7-bit ASCII represent?", options: { A: "64", B: "128", C: "256", D: "512" }, ans: "B" },
+      { id: 20, q: "How many unique characters can 8-bit extended ASCII represent?", options: { A: "128", B: "256", C: "512", D: "1024" }, ans: "B" },
+      { id: 21, q: "Which of the following is NOT included in the original 7-bit ASCII table?", options: { A: "Upper-case letters", B: "Lower-case letters", C: "Symbols like @", D: "Letters with accents (e.g., é)" }, ans: "D" },
+      { id: 22, q: "Which character encoding standard was designed to represent all world languages and emojis?", options: { A: "ASCII", B: "Unicode", C: "Binary", D: "EBCDIC" }, ans: "B" },
+      { id: 23, q: "Which of the following is a valid IPv4 address?", options: { A: "192.168.0.1", B: "192.168.0.300", C: "192.168.1", D: "2001:0db8::1" }, ans: "A" },
+      { id: 24, q: "How many bits does an IPv4 address use?", options: { A: "8 bits", B: "16 bits", C: "32 bits", D: "128 bits" }, ans: "C" },
+      { id: 25, q: "Why is IPv6 being introduced to replace IPv4?", options: { A: "IPv4 is too slow for fiber optics", B: "The world is running out of IPv4 addresses", C: "IPv4 cannot transmit images", D: "IPv4 does not support Wi-Fi" }, ans: "B" },
+      { id: 26, q: "How many bits does an IPv6 address use?", options: { A: "32 bits", B: "64 bits", C: "128 bits", D: "256 bits" }, ans: "C" },
+      { id: 27, q: "In a data packet, which part contains the source and destination IP addresses?", options: { A: "Payload", B: "Trailer", C: "Header", D: "Footer" }, ans: "C" },
+      { id: 28, q: "What is the actual data being transmitted inside a data packet called?", options: { A: "Header", B: "Payload", C: "Trailer", D: "Protocol" }, ans: "B" },
+      { id: 29, q: "Which part of a data packet contains the error-checking code (checksum/parity)?", options: { A: "Header", B: "Payload", C: "Trailer", D: "IP address" }, ans: "C" },
+      { id: 30, q: "Which of the following is NOT a relational operator in Python?", options: { A: "<", B: ">", C: "!=", D: "*" }, ans: "D" }
+    ];
+
+    const SHORT_QUESTIONS = [
+      {
+        id: 31, marks: 2,
+        q: "What does ASCII stand for, and how many bits did the original ASCII use?",
+        groups: [
+          ["american"], ["standard"], ["code"], ["information"], ["interchange"], ["7"]
+        ],
+        sample: "American Standard Code for Information Interchange; 7 bits."
+      },
+      {
+        id: 32, marks: 2,
+        q: "How many bits are in extended ASCII, and how many different characters can it represent?",
+        groups: [["8"], ["256"]],
+        sample: "8 bits; 256 different characters."
+      },
+      {
+        id: 33, marks: 2,
+        q: "State the name of the character encoding standard designed to represent all languages, and give one advantage it has over ASCII.",
+        groups: [["unicode"], ["all", "language", "emoji", "character", "more"]],
+        sample: "Unicode; it supports all languages, accented letters, and emojis (far more characters than ASCII)."
+      },
+      {
+        id: 34, marks: 2,
+        q: "Explain why a transistor can be used to represent binary values (1 and 0) inside a CPU.",
+        groups: [["switch", "two state"], ["on", "1"], ["off", "0"]],
+        sample: "A transistor acts like an electronic switch with two states: ON (1) and OFF (0)."
+      },
+      {
+        id: 35, marks: 2,
+        q: "What is the difference between = and == in Python?",
+        groups: [["assign"], ["compare", "equal"]],
+        sample: "'=' assigns a value to a variable; '==' compares two values for equality."
+      },
+      {
+        id: 36, marks: 2,
+        q: "Give two rules for naming variables in Python.",
+        groups: [["number", "digit"], ["space", "underscore"], ["special", "keyword"]],
+        minGroupsForFull: 2,
+        sample: "Cannot start with a number; cannot contain spaces (use underscores instead); no special characters or keywords."
+      },
+      {
+        id: 37, marks: 2,
+        q: "192.168.0.1 is an example of an IPv4 address. Explain why IPv4 needs to be replaced by IPv6.",
+        groups: [["run out", "running out", "limit", "exhaust"], ["device", "address", "32"]],
+        sample: "IPv4 (32-bit) is running out of unique addresses because so many devices are connected to the internet."
+      },
+      {
+        id: 38, marks: 2,
+        q: "State one difference between denary (decimal) and binary number systems.",
+        groups: [["10", "base 10", "0-9", "0 to 9"], ["2", "base 2", "0 and 1", "0, 1"]],
+        sample: "Denary uses base 10 (digits 0–9); binary uses base 2 (digits 0 and 1)."
+      },
+      {
+        id: 39, marks: 2,
+        q: "What happens to data when it is too large to be sent across a network all at once?",
+        groups: [["split", "divide", "break", "smaller", "chunk"], ["packet"]],
+        sample: "It is split into smaller chunks called data packets."
+      },
+      {
+        id: 40, marks: 2,
+        q: "Name the three main data types in Python for whole numbers, decimal numbers, and text.",
+        groups: [["int"], ["float"], ["str"]],
+        sample: "int (integer), float (decimal), str (string)."
+      }
+    ];
+
+    const CODE_QUESTIONS = [
+      {
+        id: 41, marks: 5,
+        q: 'Write a Python program that asks the user to enter a name, then:\n• Converts the name to lowercase.\n• Counts how many times the letter "a" appears after converting.\n• Displays the total length of the name.',
+        checks: ["input", "lower", "count", "len", "print"],
+        sample: 'name = input("Enter your name: ")\nname = name.lower()\ncount_a = name.count("a")\nprint("Lowercase:", name)\nprint("Number of a:", count_a)\nprint("Total length:", len(name))'
+      },
+      {
+        id: 42, marks: 5,
+        q: 'Write a Python program that asks the user to enter a sentence, then:\n• Converts the sentence to uppercase.\n• Counts how many times the letter "e" appears.\n• Prints the uppercase sentence and the count.',
+        checks: ["input", "upper", "count", "print"],
+        sample: 'sentence = input("Enter a sentence: ")\nsentence = sentence.upper()\nprint(sentence)\nprint("Count of E:", sentence.count("E"))'
+      },
+      {
+        id: 43, marks: 5,
+        q: "Write a Python program that asks the user to enter two whole numbers (integers), then:\n• Calculates their sum and difference.\n• Displays both results clearly.",
+        checks: ["int", "input", "+", "-", "print"],
+        sample: 'a = int(input("Enter first number: "))\nb = int(input("Enter second number: "))\nprint("Sum:", a + b)\nprint("Difference:", a - b)'
+      },
+      {
+        id: 44, marks: 5,
+        q: "Write a Python program that asks the user to enter their favorite word, then:\n• Displays the total number of characters in the word.\n• Displays the word repeated 3 times.",
+        checks: ["input", "len", "*3", "* 3", "print"],
+        altGroup: true,
+        groups: [["input"], ["len"], ["* 3", "*3"], ["print"]],
+        sample: 'word = input("Enter your favorite word: ")\nprint("Length:", len(word))\nprint(word * 3)'
+      },
+      {
+        id: 45, marks: 5,
+        q: 'Write a Python program that asks the user to enter a password, then:\n• Checks if the length of the password is at least 8 characters.\n• Prints "Strong password" if it is 8 or more characters, otherwise prints "Too short".',
+        checks: ["input", "len", "if", ">= 8", ">=8", "else", "print"],
+        altGroup: true,
+        groups: [["input"], ["len"], ["if"], [">= 8", ">=8"], ["else"], ["print"]],
+        sample: 'password = input("Enter password: ")\nif len(password) >= 8:\n    print("Strong password")\nelse:\n    print("Too short")'
+      }
+    ];
+
+    const NETWORK_TEXT_QUESTIONS = [
+      {
+        id: 47, marks: 5,
+        q: "Explain what a checksum (or parity bit) in the packet trailer is used for during data transmission.",
+        groups: [["error"], ["corrupt", "change", "damage"], ["check", "detect"], ["transmission", "transfer", "sent", "send"]],
+        sample: "To check whether the packet was corrupted or changed by errors during transmission."
+      },
+      {
+        id: 48, marks: 5,
+        q: "Describe two differences between IPv4 and IPv6 addresses.",
+        groups: [["32"], ["128"], ["decimal", "denary", "dot"], ["hex", "colon"]],
+        sample: "IPv4 uses 32 bits and decimal numbers separated by dots; IPv6 uses 128 bits and hexadecimal numbers separated by colons, offering vastly more addresses."
+      },
+      {
+        id: 49, marks: 5,
+        q: "A user sends an email with a large photo attached. Briefly explain how packet switching delivers the email from the sender to the receiver.",
+        groups: [["split", "break", "divide"], ["packet"], ["route", "path", "independent"], ["reassemble", "put back", "order", "combine"]],
+        sample: "Data is split into smaller packets; each packet travels independently across the network (possibly taking different routes) and is reassembled in order at the destination."
+      }
+    ];
+
+    const Q50_ITEMS = [
+      { key: "1", label: "1) Packet Header", ans: "d" },
+      { key: "2", label: "2) Packet Payload", ans: "c" },
+      { key: "3", label: "3) Packet Trailer", ans: "e" },
+      { key: "4", label: "4) IP Address", ans: "a" },
+      { key: "5", label: "5) Unicode", ans: "b" }
+    ];
+
+    const Q50_OPTIONS = [
+      { val: "a", text: "a. A unique numerical label assigned to each device on a network." },
+      { val: "b", text: "b. A universal character encoding standard covering all world languages." },
+      { val: "c", text: "c. Contains the actual data being sent across the network." },
+      { val: "d", text: "d. Contains the sender/receiver IP addresses and packet number." },
+      { val: "e", text: "e. Marks the end of the packet and holds error-checking information." }
+    ];
+
+    /* --------------------------------------------------------------------------
+       2. EXAM STATE
+       -------------------------------------------------------------------------- */
+    let examActive = false;
+    let studentName = "";
+    let violations = 0;
+    const MAX_VIOLATIONS = 3;
+    const TOTAL_SECONDS = 60 * 60; // 60 minutes
+    let timeRemaining = TOTAL_SECONDS;
+    let timerInterval = null;
+    let autoSubmitted = false;
+    let lastViolationTime = 0;
+
+    /* --------------------------------------------------------------------------
+       3. RENDER QUESTIONS ON LOAD
+       -------------------------------------------------------------------------- */
+    function renderAllQuestions() {
+      // Part 1: MCQs
+      const p1 = document.getElementById("part1Container");
+      p1.innerHTML = MCQ_QUESTIONS.map(item => `
+        <div class="pt-5 first:pt-0">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base mb-3">
+            <span class="inline-block text-navy font-bold mr-1">${item.id}.</span> ${item.q}
+            <span class="text-xs font-normal text-slate-400 ml-1">(1 mark)</span>
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${["A", "B", "C", "D"].map(opt => `
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-accent hover:bg-accent-light/50 cursor-pointer transition">
+                <input type="radio" name="q${item.id}" value="${opt}" onchange="updateProgress()" class="w-4 h-4 text-accent focus:ring-accent" />
+                <span class="text-sm text-slate-700"><strong class="text-navy">${opt}.</strong> ${item.options[opt]}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      // Part 2: Short Answers
+      const p2 = document.getElementById("part2Container");
+      p2.innerHTML = SHORT_QUESTIONS.map(item => `
+        <div class="pt-5 first:pt-0">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base mb-2.5">
+            <span class="inline-block text-navy font-bold mr-1">${item.id}.</span> ${item.q}
+            <span class="text-xs font-normal text-slate-400 ml-1">(2 marks)</span>
+          </p>
+          <input type="text" id="q${item.id}" oninput="updateProgress()" placeholder="Type your answer here..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent text-sm text-slate-900 bg-white" />
+        </div>
+      `).join("");
+
+      // Part 3: Python Programming
+      const p3 = document.getElementById("part3Container");
+      p3.innerHTML = CODE_QUESTIONS.map(item => `
+        <div class="pt-5 first:pt-0">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base mb-2.5 whitespace-pre-line">
+            <span class="inline-block text-navy font-bold mr-1">${item.id}.</span> ${item.q}
+            <span class="text-xs font-normal text-slate-400 ml-1">(5 marks)</span>
+          </p>
+          <textarea id="q${item.id}" rows="5" oninput="updateProgress()" spellcheck="false"
+            placeholder="# Write your Python code here..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent text-sm font-mono text-slate-900 bg-slate-50"></textarea>
+        </div>
+      `).join("");
+
+      // Part 4: Data Packets & Networking
+      const p4 = document.getElementById("part4Container");
+      const q46Html = `
+        <div class="pt-0">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base mb-3">
+            <span class="inline-block text-navy font-bold mr-1">46.</span> The table below shows the structure of a data packet. State the names of sections A, B, and C.
+            <span class="text-xs font-normal text-slate-400 ml-1">(5 marks)</span>
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-navy font-bold">
+                <tr>
+                  <th class="px-4 py-2.5 w-16">Section</th>
+                  <th class="px-4 py-2.5">Contents / Description</th>
+                  <th class="px-4 py-2.5">Your Answer</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="px-4 py-3 font-bold text-navy">A</td>
+                  <td class="px-4 py-3 text-slate-700">Destination and source IP address</td>
+                  <td class="px-4 py-2.5"><input type="text" id="q46a" oninput="updateProgress()" placeholder="e.g., Header" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent text-sm" /></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-bold text-navy">B</td>
+                  <td class="px-4 py-3 text-slate-700">Data being transmitted</td>
+                  <td class="px-4 py-2.5"><input type="text" id="q46b" oninput="updateProgress()" placeholder="e.g., Payload" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent text-sm" /></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-bold text-navy">C</td>
+                  <td class="px-4 py-3 text-slate-700">Error checking code / End of packet data</td>
+                  <td class="px-4 py-2.5"><input type="text" id="q46c" oninput="updateProgress()" placeholder="e.g., Trailer" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent text-sm" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const q47to49Html = NETWORK_TEXT_QUESTIONS.map(item => `
+        <div class="pt-5">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base mb-2.5">
+            <span class="inline-block text-navy font-bold mr-1">${item.id}.</span> ${item.q}
+            <span class="text-xs font-normal text-slate-400 ml-1">(5 marks)</span>
+          </p>
+          <textarea id="q${item.id}" rows="3" oninput="updateProgress()" placeholder="Write your explanation here..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent text-sm text-slate-900"></textarea>
+        </div>
+      `).join("");
+
+      const q50Html = `
+        <div class="pt-5">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base mb-3">
+            <span class="inline-block text-navy font-bold mr-1">50.</span> Match the following terms to their correct definitions:
+            <span class="text-xs font-normal text-slate-400 ml-1">(5 marks)</span>
+          </p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 text-xs sm:text-sm text-slate-700 space-y-1">
+            ${Q50_OPTIONS.map(o => `<div>${o.text}</div>`).join("")}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${Q50_ITEMS.map(item => `
+              <div class="flex flex-col gap-1 bg-white border border-slate-200 rounded-xl p-3">
+                <label for="q50_${item.key}" class="text-sm font-semibold text-navy">${item.label}</label>
+                <select id="q50_${item.key}" onchange="updateProgress()" class="px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-accent text-sm bg-white">
+                  <option value="">-- Select --</option>
+                  <option value="a">a</option>
+                  <option value="b">b</option>
+                  <option value="c">c</option>
+                  <option value="d">d</option>
+                  <option value="e">e</option>
+                </select>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      p4.innerHTML = q46Html + q47to49Html + q50Html;
+    }
+
+    /* --------------------------------------------------------------------------
+       4. START EXAM & TIMER
+       -------------------------------------------------------------------------- */
+    function startExam() {
+      const nameInput = document.getElementById("studentNameInput").value.trim();
+      const passInput = document.getElementById("studentPasswordInput").value.trim();
+
+      // Validate name
+      if (!nameInput) {
+        document.getElementById("nameError").classList.remove("hidden");
+        document.getElementById("studentNameInput").focus();
+        return;
+      }
+      document.getElementById("nameError").classList.add("hidden");
+
+      // Validate exam password
+      if (passInput !== EXAM_PASSWORD) {
+        document.getElementById("passwordError").classList.remove("hidden");
+        document.getElementById("studentPasswordInput").focus();
+        return;
+      }
+      document.getElementById("passwordError").classList.add("hidden");
+
+      studentName = nameInput;
+      violations = 0;
+      timeRemaining = TOTAL_SECONDS;
+      autoSubmitted = false;
+      examActive = true;
+
+      document.getElementById("barStudentName").textContent = studentName;
+      document.getElementById("barViolations").textContent = `Warnings: 0/${MAX_VIOLATIONS}`;
+      updateProgress();
+
+      // Switch screens
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("examScreen").classList.remove("hidden");
+      document.getElementById("examStickyBar").classList.remove("hidden");
+      document.getElementById("mainHeader").classList.add("hidden");
+
+      // Attempt Fullscreen
+      try {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (err) {}
+
+      // Start countdown timer
+      clearInterval(timerInterval);
+      renderTimer();
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        renderTimer();
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          autoSubmitted = true;
+          gradeAndShowResults();
+        }
+      }, 1000);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderTimer() {
+      const mins = Math.floor(Math.max(0, timeRemaining) / 60);
+      const secs = Math.max(0, timeRemaining) % 60;
+      const el = document.getElementById("barTimer");
+      el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      if (timeRemaining <= 300) {
+        el.classList.add("bg-red-600", "text-white");
+        el.classList.remove("bg-white", "text-navy");
+      }
+    }
+
+    function countAnswered() {
+      let count = 0;
+      MCQ_QUESTIONS.forEach(item => {
+        if (document.querySelector(`input[name="q${item.id}"]:checked`)) count++;
+      });
+      SHORT_QUESTIONS.forEach(item => {
+        if (document.getElementById(`q${item.id}`).value.trim() !== "") count++;
+      });
+      CODE_QUESTIONS.forEach(item => {
+        if (document.getElementById(`q${item.id}`).value.trim() !== "") count++;
+      });
+      const q46Filled = document.getElementById("q46a").value.trim() || document.getElementById("q46b").value.trim() || document.getElementById("q46c").value.trim();
+      if (q46Filled) count++;
+      NETWORK_TEXT_QUESTIONS.forEach(item => {
+        if (document.getElementById(`q${item.id}`).value.trim() !== "") count++;
+      });
+      const q50Filled = Q50_ITEMS.some(i => document.getElementById(`q50_${i.key}`).value !== "");
+      if (q50Filled) count++;
+      return count;
+    }
+
+    function updateProgress() {
+      const answered = countAnswered();
+      document.getElementById("barProgress").textContent = `${answered} / 50 Answered`;
+    }
+
+    /* --------------------------------------------------------------------------
+       5. ANTI-CHEAT LISTENERS
+       -------------------------------------------------------------------------- */
+    function registerViolation(reason) {
+      if (!examActive) return;
+      const now = Date.now();
+      if (now - lastViolationTime < 1200) return; // debounce blur + visibilitychange
+      lastViolationTime = now;
+
+      violations++;
+      document.getElementById("barViolations").textContent = `Warnings: ${violations}/${MAX_VIOLATIONS}`;
+
+      if (violations >= MAX_VIOLATIONS) {
+        autoSubmitted = true;
+        closeWarningModal();
+        gradeAndShowResults();
+        return;
+      }
+
+      document.getElementById("warningMessage").textContent = reason;
+      document.getElementById("warningBadge").textContent = `Violation: ${violations} / ${MAX_VIOLATIONS}`;
+      document.getElementById("warningModal").classList.remove("hidden");
+    }
+
+    function closeWarningModal() {
+      document.getElementById("warningModal").classList.add("hidden");
+    }
+
+    document.addEventListener("contextmenu", e => {
+      if (examActive) e.preventDefault();
+    });
+
+    ["copy", "cut", "paste"].forEach(evt => {
+      document.addEventListener(evt, e => {
+        if (examActive) e.preventDefault();
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!examActive) return;
+      const key = e.key.toLowerCase();
+      if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && ["c", "v", "x", "a", "p", "s", "u"].includes(key))) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (examActive && document.hidden) {
+        registerViolation("You switched tabs or minimized the exam window. Please stay on this page.");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (examActive) {
+        registerViolation("You clicked outside the exam window. Switching apps or tabs is not allowed.");
+      }
+    });
+
+    /* --------------------------------------------------------------------------
+       6. SUBMIT MODALS
+       -------------------------------------------------------------------------- */
+    function openSubmitModal() {
+      const answered = countAnswered();
+      const unanswered = 50 - answered;
+      document.getElementById("submitModalText").textContent =
+        unanswered > 0
+          ? `You have answered ${answered}/50 questions (${unanswered} unanswered). Are you sure you want to submit now?`
+          : `All 50 questions are answered! Are you ready to submit and view your score?`;
+      document.getElementById("submitModal").classList.remove("hidden");
+    }
+
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.add("hidden");
+    }
+
+    function confirmSubmit() {
+      closeSubmitModal();
+      gradeAndShowResults();
+    }
+
+    /* --------------------------------------------------------------------------
+       7. SMART AUTO-GRADING & RESULTS RENDERING
+       -------------------------------------------------------------------------- */
+    function scoreByKeywordGroups(answer, groups, maxMarks, minGroupsForFull) {
+      const text = (answer || "").toLowerCase();
+      if (!text.trim()) return 0;
+      let matched = 0;
+      groups.forEach(group => {
+        if (group.some(kw => text.includes(kw.toLowerCase()))) matched++;
+      });
+      const target = minGroupsForFull || groups.length;
+      const ratio = Math.min(1, matched / target);
+      // Round to nearest 0.5 mark for clean partial credit
+      return Math.round(ratio * maxMarks * 2) / 2;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function gradeAndShowResults() {
+      examActive = false;
+      clearInterval(timerInterval);
+
+      // Exit fullscreen if active
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (err) {}
+
+      let totalScore = 0;
+      const reviews = [];
+
+      // Part 1: MCQs (30 marks)
+      MCQ_QUESTIONS.forEach(item => {
+        const selected = document.querySelector(`input[name="q${item.id}"]:checked`);
+        const stuVal = selected ? selected.value : "";
+        const earned = stuVal === item.ans ? 1 : 0;
+        totalScore += earned;
+        reviews.push({
+          id: item.id,
+          q: item.q,
+          earned,
+          max: 1,
+          studentAns: stuVal ? `${stuVal}. ${item.options[stuVal]}` : "(No answer)",
+          correctAns: `${item.ans}. ${item.options[item.ans]}`
+        });
+      });
+
+      // Part 2: Short Answers (20 marks)
+      SHORT_QUESTIONS.forEach(item => {
+        const val = document.getElementById(`q${item.id}`).value.trim();
+        const earned = scoreByKeywordGroups(val, item.groups, item.marks, item.minGroupsForFull);
+        totalScore += earned;
+        reviews.push({
+          id: item.id,
+          q: item.q,
+          earned,
+          max: item.marks,
+          studentAns: val || "(No answer)",
+          correctAns: item.sample
+        });
+      });
+
+      // Part 3: Python Programming (25 marks)
+      CODE_QUESTIONS.forEach(item => {
+        const val = document.getElementById(`q${item.id}`).value.trim();
+        let earned = 0;
+        if (item.altGroup) {
+          earned = scoreByKeywordGroups(val, item.groups, item.marks);
+        } else {
+          const lower = val.toLowerCase();
+          if (lower) {
+            const hit = item.checks.filter(k => lower.includes(k.toLowerCase())).length;
+            earned = Math.round((hit / item.checks.length) * item.marks * 2) / 2;
+          }
+        }
+        totalScore += earned;
+        reviews.push({
+          id: item.id,
+          q: item.q,
+          earned,
+          max: item.marks,
+          studentAns: val || "(No code submitted)",
+          correctAns: item.sample,
+          isCode: true
+        });
+      });
+
+      // Q46: Data packet table (5 marks)
+      const aVal = document.getElementById("q46a").value.trim();
+      const bVal = document.getElementById("q46b").value.trim();
+      const cVal = document.getElementById("q46c").value.trim();
+      let q46Score = 0;
+      if (aVal.toLowerCase().includes("header")) q46Score += 1.5;
+      if (bVal.toLowerCase().includes("payload") || bVal.toLowerCase().includes("body")) q46Score += 2;
+      if (cVal.toLowerCase().includes("trailer") || cVal.toLowerCase().includes("footer")) q46Score += 1.5;
+      totalScore += q46Score;
+      reviews.push({
+        id: 46,
+        q: "Structure of a data packet: State the names of sections A, B, and C.",
+        earned: q46Score,
+        max: 5,
+        studentAns: `A: ${aVal || "-"} | B: ${bVal || "-"} | C: ${cVal || "-"}`,
+        correctAns: "A: Header (Packet header) | B: Payload (Packet body) | C: Trailer (Packet footer)"
+      });
+
+      // Q47–49: Networking explanations (15 marks)
+      NETWORK_TEXT_QUESTIONS.forEach(item => {
+        const val = document.getElementById(`q${item.id}`).value.trim();
+        const earned = scoreByKeywordGroups(val, item.groups, item.marks);
+        totalScore += earned;
+        reviews.push({
+          id: item.id,
+          q: item.q,
+          earned,
+          max: item.marks,
+          studentAns: val || "(No answer)",
+          correctAns: item.sample
+        });
+      });
+
+      // Q50: Matching (5 marks)
+      let q50Score = 0;
+      const stuPairs = [];
+      Q50_ITEMS.forEach(item => {
+        const v = document.getElementById(`q50_${item.key}`).value;
+        stuPairs.push(`${item.key}-${v || "?"}`);
+        if (v === item.ans) q50Score += 1;
+      });
+      totalScore += q50Score;
+      reviews.push({
+        id: 50,
+        q: "Match the networking/encoding terms to their definitions (1–5).",
+        earned: q50Score,
+        max: 5,
+        studentAns: stuPairs.join(", "),
+        correctAns: "1-d, 2-c, 3-e, 4-a, 5-b"
+      });
+
+      // Final formatting
+      totalScore = Math.round(totalScore * 10) / 10;
+      const pct = Math.round((totalScore / 100) * 100);
+      let grade = "F";
+      let status = "Needs Improvement";
+      let gradeColor = "text-red-600";
+      if (pct >= 85) { grade = "A"; status = "Excellent!"; gradeColor = "text-emerald-600"; }
+      else if (pct >= 70) { grade = "B"; status = "Very Good"; gradeColor = "text-blue-600"; }
+      else if (pct >= 55) { grade = "C"; status = "Good Pass"; gradeColor = "text-amber-600"; }
+      else if (pct >= 40) { grade = "D"; status = "Pass"; gradeColor = "text-orange-600"; }
+
+      const usedSecs = TOTAL_SECONDS - Math.max(0, timeRemaining);
+      const uMins = Math.floor(usedSecs / 60);
+      const uSecs = usedSecs % 60;
+
+      // Populate Summary Card
+      document.getElementById("resStudentName").textContent = studentName;
+      document.getElementById("resStudentBatch").textContent = "Access: Password Verified ✓";
+      document.getElementById("resTotalScore").textContent = `${totalScore} / 100`;
+      document.getElementById("resPercentage").textContent = `${pct}%`;
+      const gradeEl = document.getElementById("resGrade");
+      gradeEl.textContent = grade;
+      gradeEl.className = `text-2xl font-extrabold mt-1 ${gradeColor}`;
+      document.getElementById("resStatus").textContent = status;
+      document.getElementById("resTimeTaken").textContent = `${String(uMins).padStart(2, "0")}:${String(uSecs).padStart(2, "0")}`;
+      document.getElementById("resViolations").textContent = `Violations: ${violations}/${MAX_VIOLATIONS}`;
+
+      if (autoSubmitted) {
+        document.getElementById("autoSubmitBanner").classList.remove("hidden");
+      } else {
+        document.getElementById("autoSubmitBanner").classList.add("hidden");
+      }
+
+      // Render Detailed Review
+      document.getElementById("reviewContainer").innerHTML = reviews.map(r => {
+        const isFull = r.earned === r.max;
+        const isPartial = r.earned > 0 && r.earned < r.max;
+        const borderCls = isFull ? "border-emerald-200 bg-emerald-50/40" : isPartial ? "border-amber-200 bg-amber-50/40" : "border-red-200 bg-red-50/40";
+        const badgeCls = isFull ? "bg-emerald-100 text-emerald-800" : isPartial ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800";
+
+        return `
+          <div class="rounded-xl border ${borderCls} p-4 print-break-inside">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+              <p class="font-semibold text-slate-900 text-sm flex-1 whitespace-pre-line">
+                <span class="text-navy font-bold mr-1">Q${r.id}.</span>${escapeHtml(r.q)}
+              </p>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${badgeCls}">
+                ${r.earned} / ${r.max}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2 text-xs sm:text-sm">
+              <div class="bg-white rounded-lg border border-slate-200 p-3">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Your Answer</div>
+                ${r.isCode
+                  ? `<pre class="font-mono text-xs whitespace-pre-wrap text-slate-800">${escapeHtml(r.studentAns)}</pre>`
+                  : `<div class="text-slate-800 whitespace-pre-wrap">${escapeHtml(r.studentAns)}</div>`}
+              </div>
+              <div class="bg-white rounded-lg border border-emerald-200 p-3">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Correct / Sample Answer</div>
+                ${r.isCode
+                  ? `<pre class="font-mono text-xs whitespace-pre-wrap text-emerald-900">${escapeHtml(r.correctAns)}</pre>`
+                  : `<div class="text-emerald-900 whitespace-pre-wrap">${escapeHtml(r.correctAns)}</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Switch to Result Screen
+      document.getElementById("examScreen").classList.add("hidden");
+      document.getElementById("examStickyBar").classList.add("hidden");
+      document.getElementById("mainHeader").classList.remove("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function retakeExam() {
+      renderAllQuestions();
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("barTimer").className = "bg-white text-navy font-mono font-bold px-3 py-1 rounded-lg shadow-sm text-sm sm:text-base";
+      // Clear the password field for the next attempt
+      document.getElementById("studentPasswordInput").value = "";
+      document.getElementById("passwordError").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Initialize questions on load
+    renderAllQuestions();
+  </script>
+</body>
+</html>
